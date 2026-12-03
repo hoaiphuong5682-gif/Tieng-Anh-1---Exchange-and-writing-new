@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Ôn Tập Tiếng Anh - Exchange & Error Identification</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --secondary: #475569;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .toolbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--secondary);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-score {
+      background: var(--success-bg);
+      color: var(--success);
+      display: none;
+    }
+
+    /* Controls Panel */
+    .controls-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .student-info {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .student-info input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .student-info input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline {
+      background: white;
+      border-color: var(--border);
+      color: var(--secondary);
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    /* Section Header */
+    .section-header {
+      margin-bottom: 16px;
+      padding: 16px 20px;
+      background: var(--card);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+
+    .q-card.correct-card {
+      border-color: var(--success);
+    }
+
+    .q-card.wrong-card {
+      border-color: var(--error);
+    }
+
+    .q-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .q-num {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-right: 8px;
+      font-weight: 700;
+    }
+
+    .bracket {
+      background: #f1f5f9;
+      border-bottom: 2px solid #94a3b8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .options-grid.horizontal {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .options-grid.horizontal .option-label {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .option-label:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .option-label.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: #1e40af;
+      font-weight: 500;
+    }
+
+    .option-label.opt-correct {
+      background: var(--success-bg) !important;
+      border-color: var(--success) !important;
+      color: #14532d !important;
+      font-weight: 600;
+    }
+
+    .option-label.opt-wrong {
+      background: var(--error-bg) !important;
+      border-color: var(--error) !important;
+      color: #7f1d1d !important;
+    }
+
+    .option-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .option-label.selected .option-key {
+      background: var(--primary);
+      color: white;
+    }
+
+    .option-label.opt-correct .option-key {
+      background: var(--success);
+      color: white;
+    }
+
+    .option-label.opt-wrong .option-key {
+      background: var(--error);
+      color: white;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.fb-correct {
+      background: var(--success-bg);
+      color: #14532d;
+      border-left: 4px solid var(--success);
+    }
+
+    .feedback.fb-wrong {
+      background: var(--error-bg);
+      color: #7f1d1d;
+      border-left: 4px solid var(--error);
+    }
+
+    /* Result Summary Modal / Box */
+    .result-box {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.12);
+      text-align: center;
+    }
+
+    .result-box.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .score-circle .big-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .score-circle .sub-num {
+      font-size: 0.8rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .result-details {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+
+    .result-details span {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .bottom-submit {
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    .bottom-submit .btn-success {
+      padding: 12px 32px;
+      font-size: 1.05rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.35rem; }
+      .options-grid.horizontal { flex-direction: column; }
+      .toolbar-inner { flex-direction: column; align-items: stretch; }
+      .stats-bar { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📚 Hệ Thống Ôn Tập Tiếng Anh Sinh Viên</h1>
+    <p>Luyện tập trắc nghiệm trực tuyến: 30 câu Giao tiếp (Exchange) &amp; 55 câu Tìm lỗi sai (Error Identification)</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('exchange')" id="tab-exchange">
+          Phần 1: Exchange (30 câu)
+        </button>
+        <button class="tab-btn" onclick="switchTab('error')" id="tab-error">
+          Phần 2: Tìm lỗi sai (55 câu)
+        </button>
+      </div>
+      <div class="stats-bar">
+        <span class="badge" id="progress-badge">Đã làm: 0 / 30</span>
+        <span class="badge badge-score" id="score-badge">Điểm: 0/30</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Student Info & Controls -->
+    <div class="controls-card">
+      <div class="student-info">
+        <input type="text" id="student-name" placeholder="Họ và tên sinh viên..." />
+        <input type="text" id="student-id" placeholder="MSSV / Lớp..." />
+      </div>
+      <div class="action-btns">
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.88rem; cursor:pointer; user-select:none; color:var(--secondary); font-weight:600;">
+          <input type="checkbox" id="instant-mode" onchange="toggleInstantMode()" />
+          Chấm ngay từng câu
+        </label>
+        <button class="btn btn-outline" onclick="shuffleQuestions()" title="Xáo trộn thứ tự câu hỏi">🔀 Xáo trộn</button>
+        <button class="btn btn-outline" onclick="resetCurrentQuiz()" title="Làm lại từ đầu">🔄 Làm lại</button>
+        <button class="btn btn-success" onclick="submitQuiz()">✅ Nộp bài</button>
+      </div>
+    </div>
+
+    <!-- Result Box -->
+    <div class="result-box" id="result-box">
+      <div class="score-circle">
+        <span class="big-num" id="res-percent">0%</span>
+        <span class="sub-num" id="res-fraction">0/30 câu</span>
+      </div>
+      <h3 id="res-title" style="margin-bottom: 6px; font-size: 1.2rem;">Kết quả bài làm</h3>
+      <p id="res-student" style="color: var(--text-muted); font-size: 0.92rem;"></p>
+      <div class="result-details">
+        <span style="color: var(--success);">✔ Đúng: <b id="res-correct">0</b></span>
+        <span style="color: var(--error);">✘ Sai: <b id="res-wrong">0</b></span>
+        <span style="color: var(--warning);">⚠ Chưa làm: <b id="res-unanswered">0</b></span>
+      </div>
+      <div style="margin-top: 12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="copyResult()">📋 Sao chép kết quả gửi GV</button>
+        <button class="btn btn-outline" onclick="filterWrongOnly()" id="btn-filter-wrong">🔍 Xem các câu làm sai</button>
+      </div>
+    </div>
+
+    <!-- Section Description -->
+    <div class="section-header" id="section-header">
+      <h2 id="section-title">III. EXCHANGE (30 câu)</h2>
+      <p id="section-desc">Choose the best answer A, B, or C to the questions. (Chọn câu trả lời phù hợp nhất A, B, hoặc C cho mỗi câu hỏi.)</p>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="quiz-container"></div>
+
+    <!-- Bottom Submit Button -->
+    <div class="bottom-submit">
+      <button class="btn btn-success" onclick="submitQuiz()">✅ Nộp Bài &amp; Xem Giải Thích Chi Tiết</button>
+    </div>
+  </div>
+
+  <script>
+    const exchangeData = [
+      { id: 1, q: "Do you have a part-time job?", opts: { A: "Yes, I do. I work in a convenience store.", B: "Yes, I do. I live in this city.", C: "Yes, I will have a job." }, ans: "A", exp: "Câu hỏi thì hiện tại đơn 'Do you have...?' -> Trả lời đúng thì và đúng trọng tâm công việc bán thời gian (làm ở cửa hàng tiện lợi)." },
+      { id: 2, q: "Did you go camping in the summer in 2021?", opts: { A: "Yes, I did. It was amazing.", B: "No, I’m not. It was amazing.", C: "Yes, I do. It was amazing." }, ans: "A", exp: "Câu hỏi thì quá khứ đơn với trợ động từ 'Did' -> Trả lời 'Yes, I did'." },
+      { id: 3, q: "Are you a student at Thu Duc College of Technology?", opts: { A: "Yes, I was last year.", B: "Yes, I am currently studying there.", C: "No, I wasn’t." }, ans: "B", exp: "Câu hỏi thì hiện tại đơn với 'Are you...?' -> Trả lời ở hiện tại 'Yes, I am currently studying there'." },
+      { id: 4, q: "What do you study at Thu Duc College of Technology?", opts: { A: "I study in a big classroom.", B: "I study information technology.", C: "I study every morning." }, ans: "B", exp: "Từ để hỏi 'What' hỏi về chuyên ngành học -> 'information technology' (công nghệ thông tin)." },
+      { id: 5, q: "Where do you eat lunch?", opts: { A: "I eat lunch at noon.", B: "I eat lunch after finishing my classes.", C: "I eat lunch in the college canteen." }, ans: "C", exp: "Từ để hỏi 'Where' hỏi về địa điểm -> 'in the college canteen' (ở căng-tin trường)." },
+      { id: 6, q: "Who are you living with in Ho Chi Minh City?", opts: { A: "I live in a small apartment.", B: "I moved here last year.", C: "I’m living with my cousin." }, ans: "C", exp: "Từ để hỏi 'Who' hỏi về người -> 'with my cousin' (với anh/em họ của tôi)." },
+      { id: 7, q: "When do you do your homework?", opts: { A: "I do my homework in the library.", B: "After I finish my classes in the evening.", C: "I usually study English." }, ans: "B", exp: "Từ để hỏi 'When' hỏi về thời gian -> 'After I finish my classes in the evening'." },
+      { id: 8, q: "Why do you learn English?", opts: { A: "I learn English at school.", B: "I learn English every day.", C: "Because it’s good for my future job." }, ans: "C", exp: "Từ để hỏi 'Why' hỏi về lý do -> Trả lời bắt đầu bằng 'Because...'." },
+      { id: 9, q: "How often do you play sport?", opts: { A: "I don’t know how to play sport.", B: "I love playing sports very much.", C: "I play sport once a week." }, ans: "C", exp: "Từ để hỏi 'How often' hỏi về tần suất -> 'once a week' (một lần một tuần)." },
+      { id: 10, q: "Who do you study with after class?", opts: { A: "I study with my classmates.", B: "I study at school.", C: "I study at the canteen." }, ans: "A", exp: "Từ để hỏi 'Who' hỏi về người học cùng -> 'with my classmates' (với các bạn cùng lớp)." },
+      { id: 11, q: "What are you wearing today?", opts: { A: "I have many shirts.", B: "I’m wearing jeans and a shirt.", C: "I like to wear latest fashions." }, ans: "B", exp: "Câu hỏi thì hiện tại tiếp diễn 'What are you wearing...?' -> Trả lời thì hiện tại tiếp diễn 'I’m wearing...'." },
+      { id: 12, q: "What are you watching?", opts: { A: "There are many good movies.", B: "A movie, but I’m not enjoying it.", C: "Movies are better than dramas." }, ans: "B", exp: "Hỏi đang xem gì ('What are you watching?') -> Trả lời trực tiếp thứ đang xem ('A movie...')." },
+      { id: 13, q: "How long do you walk to school every day?", opts: { A: "About 2 kilometres.", B: "Very far from here.", C: "About 5 minutes." }, ans: "C", exp: "'How long' hỏi về khoảng thời gian mất bao lâu -> 'About 5 minutes' (Khoảng 5 phút)." },
+      { id: 14, q: "Where did you go for your last summer holiday?", opts: { A: "I went to Vung Tau beach.", B: "I go to Vung Tau beach.", C: "I am staying at a hotel." }, ans: "A", exp: "Câu hỏi thì quá khứ đơn ('did you go') -> Động từ trả lời chia quá khứ đơn 'went'." },
+      { id: 15, q: "What did you do last night?", opts: { A: "I did my homework and went to bed early.", B: "I watch TV every evening.", C: "I stay at home and relax." }, ans: "A", exp: "Câu hỏi quá khứ đơn ('did you do last night') -> Trả lời các hành động ở thì quá khứ đơn ('did... and went...')." },
+      { id: 16, q: "How do you go to school every day?", opts: { A: "I go to school at 7 AM.", B: "I go to school by motorbike.", C: "I go to school with my friend." }, ans: "B", exp: "'How' hỏi về phương tiện di chuyển -> 'by motorbike' (bằng xe máy)." },
+      { id: 17, q: "Did you pass your English exam last semester?", opts: { A: "Yes, I did. I got a good grade.", B: "Yes, I am. It was very difficult.", C: "No, I don’t. I studied hard." }, ans: "A", exp: "Câu hỏi quá khứ đơn với 'Did' -> Trả lời 'Yes, I did'." },
+      { id: 18, q: "Are you working on a group project right now?", opts: { A: "Yes, I did it yesterday.", B: "Yes, we are preparing our presentation.", C: "No, I don't like group projects." }, ans: "B", exp: "Câu hỏi hiện tại tiếp diễn ('Are you working...') -> Trả lời hiện tại tiếp diễn ('Yes, we are preparing...')." },
+      { id: 19, q: "What time does your first class start?", opts: { A: "It starts in Room 204.", B: "It starts at 7:30 in the morning.", C: "It takes about two hours." }, ans: "B", exp: "'What time' hỏi về giờ giấc cụ thể -> 'at 7:30 in the morning'." },
+      { id: 20, q: "Where did you buy your new laptop?", opts: { A: "I bought it at an electronics store in District 1.", B: "I buy it for my online classes.", C: "It was very expensive." }, ans: "A", exp: "'Where' hỏi về địa điểm và thì quá khứ đơn ('did you buy') -> 'I bought it at an electronics store...'." },
+      { id: 21, q: "Who is your favorite teacher at college?", opts: { A: "I like studying English and IT.", B: "Mr. Nam, because his lessons are very interesting.", C: "He teaches in the afternoon." }, ans: "B", exp: "'Who' hỏi về người -> 'Mr. Nam...'." },
+      { id: 22, q: "Why were you late for class yesterday?", opts: { A: "Because the traffic was terrible.", B: "I usually go to class on time.", C: "I arrived at 8 o'clock." }, ans: "A", exp: "'Why' hỏi về nguyên nhân -> Trả lời bằng 'Because...'." },
+      { id: 23, q: "How much is a cup of iced milk coffee in the canteen?", opts: { A: "I drink coffee every morning.", B: "It’s only 15,000 VND.", C: "It tastes really good." }, ans: "B", exp: "'How much' hỏi về giá tiền -> 'It’s only 15,000 VND'." },
+      { id: 24, q: "What are you going to do this weekend?", opts: { A: "I visited my grandparents in my hometown.", B: "I’m going to hang out with my friends at the shopping mall.", C: "I usually stay at home and sleep." }, ans: "B", exp: "Câu hỏi thì tương lai gần ('are you going to do') -> Trả lời bằng 'I’m going to...'." },
+      { id: 25, q: "How many subjects are you taking this term?", opts: { A: "I am taking six subjects.", B: "My favorite subject is mathematics.", C: "The term ends in June." }, ans: "A", exp: "'How many' hỏi về số lượng -> 'six subjects' (6 môn học)." },
+      { id: 26, q: "Did you enjoy the music festival at your college last night?", opts: { A: "Yes, I do. I love music.", B: "No, I didn't go because I had to work.", C: "Yes, I am going there tonight." }, ans: "B", exp: "Câu hỏi quá khứ đơn với 'Did' -> Trả lời phủ định quá khứ đơn 'No, I didn't...'." },
+      { id: 27, q: "What is your best friend doing at the moment?", opts: { A: "He plays football every Sunday.", B: "He is reading a book in the library.", C: "He is a very friendly person." }, ans: "B", exp: "Câu hỏi hiện tại tiếp diễn ('is ... doing at the moment') -> Trả lời hiện tại tiếp diễn ('He is reading...')." },
+      { id: 28, q: "How far is it from your rented room to the college?", opts: { A: "It takes me 15 minutes.", B: "It’s about 3 kilometres.", C: "I live near the market." }, ans: "B", exp: "'How far' hỏi về khoảng cách địa lý -> 'about 3 kilometres' (khoảng 3 km)." },
+      { id: 29, q: "When did you move to Ho Chi Minh City?", opts: { A: "I moved here two years ago to go to college.", B: "I live in Thu Duc City.", C: "I am moving next month." }, ans: "A", exp: "'When' hỏi thời điểm trong quá khứ ('did you move') -> 'I moved here two years ago...'." },
+      { id: 30, q: "What do you usually do in your free time?", opts: { A: "I listened to music and played games.", B: "I’m surfing the internet right now.", C: "I usually listen to music and read comic books." }, ans: "C", exp: "Câu hỏi thói quen ở thì hiện tại đơn ('do you usually do') -> Trả lời thì hiện tại đơn ('I usually listen...')." }
+    ];
+
+    const errorData = [
+      { id: 1, q: "I am [going to visit] my uncle [in] Sunday because I [have] free time that day.", opts: { A: "going to visit", B: "in", C: "have" }, ans: "B", exp: "Trước các thứ trong tuần (Sunday) dùng giới từ 'on' -> Sửa: in → on." },
+      { id: 2, q: "She [would like to] learn French [but] she can communicate [with] people when she travels abroad.", opts: { A: "would like to", B: "but", C: "with" }, ans: "B", exp: "Vế sau chỉ mục đích (để có thể giao tiếp), dùng 'so that' / 'so' thay cho 'but' -> Sửa: but → so that / so." },
+      { id: 3, q: "We can [to join] the club this semester [if] we finish all the required [forms] on time.", opts: { A: "to join", B: "if", C: "forms" }, ans: "A", exp: "Sau động từ khiếm khuyết 'can' dùng động từ nguyên mẫu không 'to' -> Sửa: to join → join." },
+      { id: 4, q: "He [likes to play] basketball [although] he is very tired [before] a long day at school.", opts: { A: "likes to play", B: "although", C: "before" }, ans: "C", exp: "Về nghĩa: mệt 'sau' một ngày dài ở trường chứ không phải 'trước' -> Sửa: before → after." },
+      { id: 5, q: "They are going to [buying] a new house next year [because] they [need] more space.", opts: { A: "buying", B: "because", C: "need" }, ans: "A", exp: "Cấu trúc tương lai gần: be going to + V(nguyên mẫu) -> Sửa: buying → buy." },
+      { id: 6, q: "I would like [to travel to] Europe next year, [so] I am saving money [to] this plan now.", opts: { A: "to travel to", B: "so", C: "to" }, ans: "C", exp: "Cụm từ 'save money for something' (tiết kiệm tiền cho việc gì) -> Sửa: to → for." },
+      { id: 7, q: "She is [going to] study abroad [because] she wants to [improving] her English.", opts: { A: "going to", B: "because", C: "improving" }, ans: "C", exp: "Sau 'want to' dùng động từ nguyên mẫu -> Sửa: improving → improve." },
+      { id: 8, q: "We would [like to go] camping [and] the weather is [too] bad for outdoor activities.", opts: { A: "like to go", B: "and", C: "too" }, ans: "B", exp: "Hai vế tương phản (muốn đi cắm trại 'nhưng' thời tiết xấu) -> Sửa: and → but." },
+      { id: 9, q: "He can [plays] the guitar very well, [so] he often performs [at] school events.", opts: { A: "plays", B: "so", C: "at" }, ans: "A", exp: "Sau động từ khiếm khuyết 'can' dùng động từ nguyên mẫu -> Sửa: plays → play." },
+      { id: 10, q: "I [like to] reading books [in] my free time [because] it helps me relax after studying.", opts: { A: "like to", B: "in", C: "because" }, ans: "A", exp: "Dùng 'like + V-ing' (like reading) hoặc 'like to + V(inf)', không ghép 'like to V-ing' -> Sửa: like to → like." },
+      { id: 11, q: "There [is] many students [in the] classroom [near] the big library.", opts: { A: "is", B: "in the", C: "near" }, ans: "A", exp: "Danh từ phía sau số nhiều ('many students') nên dùng 'are' -> Sửa: is → are." },
+      { id: 12, q: "There [are] some books [in] the table in [the] quiet library room.", opts: { A: "are", B: "in", C: "the" }, ans: "B", exp: "Ở trên bề mặt cái bàn dùng giới từ 'on' ('on the table') -> Sửa: in → on." },
+      { id: 13, q: "There [are] a teacher [in] the class [at] school today.", opts: { A: "are", B: "in", C: "at" }, ans: "A", exp: "Danh từ phía sau số ít ('a teacher') nên dùng 'is' -> Sửa: are → is." },
+      { id: 14, q: "There aren’t [some] chairs in [front of] the desk [in] class today.", opts: { A: "some", B: "front of", C: "in" }, ans: "A", exp: "Trong câu phủ định ('aren’t') dùng 'any' thay cho 'some' -> Sửa: some → any." },
+      { id: 15, q: "[Are] there [some] students in the yard [behind] the school building now?", opts: { A: "Are", B: "some", C: "behind" }, ans: "B", exp: "Trong câu nghi vấn ('Are there...?') dùng 'any' thay cho 'some' -> Sửa: some → any." },
+      { id: 16, q: "[Are] there [any] students in the yard [on] the school this morning?", opts: { A: "Are", B: "any", C: "on" }, ans: "C", exp: "Cụm từ chỉ địa điểm tại trường là 'at school' hoặc 'in the school', không dùng 'on' -> Sửa: on → at / in." },
+      { id: 17, q: "He can [play] football [with] his friends [on] the park after school.", opts: { A: "play", B: "with", C: "on" }, ans: "C", exp: "Ở trong công viên dùng giới từ 'in' ('in the park') -> Sửa: on → in." },
+      { id: 18, q: "She can’t [swims] in the pool [at] her house [during] summer days.", opts: { A: "swims", B: "at", C: "during" }, ans: "A", exp: "Sau động từ khiếm khuyết 'can’t' dùng động từ nguyên mẫu -> Sửa: swims → swim." },
+      { id: 19, q: "There [isn’t] any cars [between] the two buildings [near] the market.", opts: { A: "isn’t", B: "between", C: "near" }, ans: "A", exp: "Danh từ phía sau số nhiều ('any cars') nên dùng 'aren’t' -> Sửa: isn’t → aren’t." },
+      { id: 20, q: "There [is] a dog [in] the chair [in the] living room now.", opts: { A: "is", B: "in", C: "in the" }, ans: "B", exp: "Ở trên ghế dùng giới từ 'on' ('on the chair') -> Sửa: in → on." },
+      { id: 21, q: "[These] books [looks] like my old notebooks [from] high school.", opts: { A: "These", B: "looks", C: "from" }, ans: "B", exp: "Chủ ngữ số nhiều ('These books') nên động từ không chia '-s' -> Sửa: looks → look." },
+      { id: 22, q: "[This] students [are] very active [in] our English club today.", opts: { A: "This", B: "are", C: "in" }, ans: "A", exp: "Danh từ 'students' số nhiều nên từ chỉ định phải là 'These' -> Sửa: This → These." },
+      { id: 23, q: "What [do] your new classmates [like] at [the] language center? They’re very friendly.", opts: { A: "do", B: "like", C: "the" }, ans: "A", exp: "Câu trả lời mô tả tính cách ('They’re very friendly') -> Dùng cấu trúc 'What + be + S + like?' -> Sửa: do → are." },
+      { id: 24, q: "My younger brother [looks like] my father [because] they both [has] curly hair.", opts: { A: "looks like", B: "because", C: "has" }, ans: "C", exp: "Chủ ngữ số nhiều ('they both') nên dùng 'have' -> Sửa: has → have." },
+      { id: 25, q: "[Those] chair [near] the classroom door [is] very comfortable today.", opts: { A: "Those", B: "near", C: "is" }, ans: "A", exp: "Danh từ 'chair' và động từ 'is' ở số ít nên dùng 'That' -> Sửa: Those → That." },
+      { id: 26, q: "I [like] this movie because [it] is very [excite].", opts: { A: "like", B: "it", C: "excite" }, ans: "C", exp: "Sau 'is very' cần tính từ miêu tả tính chất bộ phim -> Sửa: excite → exciting." },
+      { id: 27, q: "What [do] your classmates [liking] at school? They [like] playing games.", opts: { A: "do", B: "liking", C: "at" }, ans: "B", exp: "Trong câu hỏi có trợ động từ 'do', động từ chính ở dạng nguyên mẫu -> Sửa: liking → like." },
+      { id: 28, q: "[That] shoes [look like] the ones [on] the website.", opts: { A: "That", B: "look like", C: "on" }, ans: "A", exp: "Danh từ 'shoes' số nhiều nên từ chỉ định phải là 'Those' -> Sửa: That → Those." },
+      { id: 29, q: "She [is like] her mother because they [both] enjoy [cook].", opts: { A: "is like", B: "both", C: "cook" }, ans: "C", exp: "Cấu trúc 'enjoy + V-ing' -> Sửa: cook → cooking." },
+      { id: 30, q: "[These] is my favorite picture [from] my trip [to] Da Nang.", opts: { A: "These", B: "from", C: "to" }, ans: "A", exp: "Động từ 'is' và danh từ 'picture' ở số ít nên dùng 'This' -> Sửa: These → This." },
+      { id: 31, q: "She [graduate] from university [in 2020] and [found] a good job.", opts: { A: "graduate", B: "in 2020", C: "found" }, ans: "A", exp: "Hành động trong quá khứ ('in 2020', 'found') -> Chia quá khứ đơn -> Sửa: graduate → graduated." },
+      { id: 32, q: "He [bought] his first car [two year ago] and [felt] very proud.", opts: { A: "bought", B: "two year ago", C: "felt" }, ans: "B", exp: "Sau số từ 'two', danh từ đếm được phải ở dạng số nhiều -> Sửa: two year ago → two years ago." },
+      { id: 33, q: "They [moved] to Ho Chi Minh City [the last month] and [started] a new life.", opts: { A: "moved", B: "the last month", C: "started" }, ans: "B", exp: "Cụm từ 'last month' không dùng mạo từ 'the' đứng trước -> Sửa: the last month → last month." },
+      { id: 34, q: "I [meet] my best friend [when I was] in high school and [became] close quickly.", opts: { A: "meet", B: "when I was", C: "became" }, ans: "A", exp: "Hành động đã xảy ra trong quá khứ ('when I was...') -> Sửa: meet → met." },
+      { id: 35, q: "She [wrote] her first novel [in 2018] and [publish] it a year later.", opts: { A: "wrote", B: "in 2018", C: "publish" }, ans: "C", exp: "Hành động nối tiếp nhau trong quá khứ ('wrote... and...') -> Sửa: publish → published." },
+      { id: 36, q: "He [did] his homework [last night] and [go] to bed early.", opts: { A: "did", B: "last night", C: "go" }, ans: "C", exp: "Dấu hiệu 'last night' và động từ 'did' ở quá khứ đơn -> Sửa: go → went." },
+      { id: 37, q: "We [visit] Da Nang [last summer] and [enjoyed] the beaches a lot.", opts: { A: "visit", B: "last summer", C: "enjoyed" }, ans: "A", exp: "Dấu hiệu 'last summer' và 'enjoyed' ở thì quá khứ đơn -> Sửa: visit → visited." },
+      { id: 38, q: "She [learned] English [at 2015] and [spoke] it very well.", opts: { A: "learned", B: "at 2015", C: "spoke" }, ans: "B", exp: "Trước mốc thời gian là năm (2015) dùng giới từ 'in' -> Sửa: at 2015 → in 2015." },
+      { id: 39, q: "He took part [at] a competition [yesterday] and [won] first prize.", opts: { A: "at", B: "yesterday", C: "won" }, ans: "A", exp: "Cụm động từ cố định 'take part in' (tham gia vào) -> Sửa: at → in." },
+      { id: 40, q: "I [saw] that movie [last week] and [think] it was amazing.", opts: { A: "saw", B: "last week", C: "think" }, ans: "C", exp: "Dấu hiệu 'last week' và các động từ 'saw', 'was' ở quá khứ đơn -> Sửa: think → thought." },
+      { id: 41, q: "He was born [in] 1995 [and] grew up [at a] small village.", opts: { A: "in", B: "and", C: "at a" }, ans: "C", exp: "Trước danh từ chỉ không gian sinh sống ('a small village') dùng giới từ 'in' -> Sửa: at a → in a." },
+      { id: 42, q: "She traveled [to abroad] last year and [learned] many new [things].", opts: { A: "to abroad", B: "learned", C: "things" }, ans: "A", exp: "'Abroad' là trạng từ nên không dùng giới từ 'to' phía trước -> Sửa: to abroad → abroad." },
+      { id: 43, q: "He had many [experience] when he [worked] in that company [in 2019].", opts: { A: "experience", B: "worked", C: "in 2019" }, ans: "A", exp: "Với nghĩa 'những trải nghiệm' đi sau 'many', danh từ phải ở dạng số nhiều -> Sửa: experience → experiences." },
+      { id: 44, q: "They stayed [at] home [the last weekend] and [watched] movies together.", opts: { A: "at", B: "the last weekend", C: "watched" }, ans: "B", exp: "Cụm từ 'last weekend' không dùng mạo từ 'the' đứng trước -> Sửa: the last weekend → last weekend." },
+      { id: 45, q: "She [was] very interested [on] art when she was a child and [drew] a lot.", opts: { A: "was", B: "on", C: "drew" }, ans: "B", exp: "Cấu trúc tính từ cố định 'be interested in' (quan tâm/hứng thú với) -> Sửa: on → in." },
+      { id: 46, q: "She [arrived] at the airport [three hour ago] and [waited] for her flight.", opts: { A: "arrived", B: "three hour ago", C: "waited" }, ans: "B", exp: "Sau số từ 'three', danh từ đếm được phải ở dạng số nhiều -> Sửa: three hour ago → three hours ago." },
+      { id: 47, q: "We [didn't went] to the cinema [last night] because we [were] very tired.", opts: { A: "didn't went", B: "last night", C: "were" }, ans: "A", exp: "Sau trợ động từ 'didn't', động từ chính phải trả về dạng nguyên mẫu -> Sửa: didn't went → didn't go." },
+      { id: 48, q: "My brother [was] very good [in] playing the piano when he [was] ten years old.", opts: { A: "was", B: "in", C: "was" }, ans: "B", exp: "Cấu trúc tính từ cố định 'be good at doing something' (giỏi làm gì) -> Sửa: in → at." },
+      { id: 49, q: "They [visited] their grandparents [in] the countryside [the last summer].", opts: { A: "visited", B: "in", C: "the last summer" }, ans: "C", exp: "Cụm từ 'last summer' không dùng mạo từ 'the' đứng trước -> Sửa: the last summer → last summer." },
+      { id: 50, q: "He [apologized] to his teacher [about] being late [for] class yesterday morning.", opts: { A: "apologized", B: "about", C: "for" }, ans: "B", exp: "Cấu trúc 'apologize to somebody for something' (xin lỗi ai vì điều gì) -> Sửa: about → for." },
+      { id: 51, q: "I [buyed] a new dictionary [at] the bookstore [near] my school two days ago.", opts: { A: "buyed", B: "at", C: "near" }, ans: "A", exp: "Động từ bất quy tắc 'buy' có dạng quá khứ đơn là 'bought' -> Sửa: buyed → bought." },
+      { id: 52, q: "She was [worried] [for] her final exam because she [didn't] have enough time to review.", opts: { A: "worried", B: "for", C: "didn't" }, ans: "B", exp: "Cấu trúc tính từ cố định 'be worried about' (lo lắng về điều gì) -> Sửa: for → about." },
+      { id: 53, q: "Did you [finished] your homework [before] you [went] out with your friends last evening?", opts: { A: "finished", B: "before", C: "went" }, ans: "A", exp: "Trong câu nghi vấn quá khứ đơn đã có 'Did', động từ chính ở dạng nguyên mẫu -> Sửa: finished → finish." },
+      { id: 54, q: "He [listened] [at] classical music while he [studied] in his room last night.", opts: { A: "listened", B: "at", C: "studied" }, ans: "B", exp: "Động từ 'listen' luôn đi kèm giới từ 'to' ('listen to music') -> Sửa: at → to." },
+      { id: 55, q: "My parents [got] married [on 1998] and [moved] to this city a year later.", opts: { A: "got", B: "on 1998", C: "moved" }, ans: "B", exp: "Trước mốc thời gian là năm (1998) dùng giới từ 'in' -> Sửa: on 1998 → in 1998." }
+    ];
+
+    // State
+    let currentTab = 'exchange'; // 'exchange' | 'error'
+    let state = {
+      exchange: { list: [...exchangeData], answers: {}, submitted: false, filterWrong: false },
+      error: { list: [...errorData], answers: {}, submitted: false, filterWrong: false }
+    };
+    let instantMode = false;
+
+    function formatQuestionText(text, isErrorSection) {
+      if (!isErrorSection) return text;
+      return text.replace(/\[(.*?)\]/g, '<span class="bracket">[$1]</span>');
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const sec = state[currentTab];
+      const isError = currentTab === 'error';
+
+      // Update Header
+      if (isError) {
+        document.getElementById('section-title').textContent = "ERROR IDENTIFICATION (55 câu)";
+        document.getElementById('section-desc').textContent = "Choose the bracketed word A, B, or C that is incorrect. (Chọn từ/cụm từ trong ngoặc vuông A, B hoặc C bị sai ngữ pháp/từ vựng.)";
+      } else {
+        document.getElementById('section-title').textContent = "III. EXCHANGE (30 câu)";
+        document.getElementById('section-desc').textContent = "Choose the best answer A, B, or C to the questions. (Chọn câu trả lời phù hợp nhất A, B, hoặc C cho mỗi câu hỏi.)";
+      }
+
+      container.innerHTML = '';
+
+      sec.list.forEach((item, index) => {
+        const userAns = sec.answers[item.id];
+        const isCorrect = userAns === item.ans;
+        const showFeedback = sec.submitted || (instantMode && userAns);
+
+        if (sec.filterWrong && sec.submitted && isCorrect) {
+          return;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        if (showFeedback && userAns) {
+          card.classList.add(isCorrect ? 'correct-card' : 'wrong-card');
+        }
+
+        const qTitle = document.createElement('div');
+        qTitle.className = 'q-title';
+        qTitle.innerHTML = `<span class="q-num">Câu ${index + 1}</span> ${formatQuestionText(item.q, isError)}`;
+        card.appendChild(qTitle);
+
+        const optsGrid = document.createElement('div');
+        optsGrid.className = isError ? 'options-grid horizontal' : 'options-grid';
+
+        ['A', 'B', 'C'].forEach(key => {
+          const label = document.createElement('div');
+          label.className = 'option-label';
+
+          if (userAns === key) {
+            label.classList.add('selected');
+          }
+
+          if (showFeedback) {
+            if (key === item.ans) {
+              label.classList.add('opt-correct');
+            } else if (userAns === key && key !== item.ans) {
+              label.classList.add('opt-wrong');
+            }
+          }
+
+          label.innerHTML = `<span class="option-key">${key}</span> <span>${item.opts[key]}</span>`;
+          label.onclick = () => selectOption(item.id, key);
+          optsGrid.appendChild(label);
+        });
+
+        card.appendChild(optsGrid);
+
+        // Feedback box
+        const fb = document.createElement('div');
+        fb.className = 'feedback';
+        if (showFeedback) {
+          fb.classList.add('show');
+          if (!userAns) {
+            fb.classList.add('fb-wrong');
+            fb.innerHTML = `<strong>⚠ Chưa trả lời.</strong> Đáp án đúng là <b>${item.ans}</b>. ${item.exp}`;
+          } else if (isCorrect) {
+            fb.classList.add('fb-correct');
+            fb.innerHTML = `<strong>✔ Chính xác!</strong> ${item.exp}`;
+          } else {
+            fb.classList.add('fb-wrong');
+            fb.innerHTML = `<strong>✘ Chưa đúng (Bạn chọn ${userAns}).</strong> Đáp án đúng là <b>${item.ans}</b>. ${item.exp}`;
+          }
+        }
+        card.appendChild(fb);
+
+        container.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    function selectOption(qId, key) {
+      const sec = state[currentTab];
+      if (sec.submitted) return; // Lock after full submit unless reset
+      sec.answers[qId] = key;
+      renderQuiz();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-exchange').classList.toggle('active', tab === 'exchange');
+      document.getElementById('tab-error').classList.toggle('active', tab === 'error');
+
+      const sec = state[currentTab];
+      const resultBox = document.getElementById('result-box');
+      if (sec.submitted) {
+        updateResultBox();
+        resultBox.classList.add('show');
+      } else {
+        resultBox.classList.remove('show');
+      }
+
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleInstantMode() {
+      instantMode = document.getElementById('instant-mode').checked;
+      renderQuiz();
+    }
+
+    function updateStats() {
+      const sec = state[currentTab];
+      const total = sec.list.length;
+      const answeredCount = Object.keys(sec.answers).length;
+      document.getElementById('progress-badge').textContent = `Đã làm: ${answeredCount} / ${total}`;
+
+      const scoreBadge = document.getElementById('score-badge');
+      if (sec.submitted) {
+        let correctCount = 0;
+        sec.list.forEach(item => {
+          if (sec.answers[item.id] === item.ans) correctCount++;
+        });
+        const score10 = ((correctCount / total) * 10).toFixed(1);
+        scoreBadge.textContent = `Điểm: ${score10}/10 (${correctCount}/${total})`;
+        scoreBadge.style.display = 'inline-block';
+      } else {
+        scoreBadge.style.display = 'none';
+      }
+    }
+
+    function submitQuiz() {
+      const sec = state[currentTab];
+      const total = sec.list.length;
+      const answeredCount = Object.keys(sec.answers).length;
+
+      if (!sec.submitted && answeredCount < total) {
+        const ok = confirm(`Bạn mới làm ${answeredCount}/${total} câu. Bạn có chắc chắn muốn nộp bài ngay bây giờ không?`);
+        if (!ok) return;
+      }
+
+      sec.submitted = true;
+      sec.filterWrong = false;
+      updateResultBox();
+      document.getElementById('result-box').classList.add('show');
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateResultBox() {
+      const sec = state[currentTab];
+      const total = sec.list.length;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      sec.list.forEach(item => {
+        const ans = sec.answers[item.id];
+        if (!ans) unanswered++;
+        else if (ans === item.ans) correct++;
+        else wrong++;
+      });
+
+      const score10 = ((correct / total) * 10).toFixed(1);
+      const percent = Math.round((correct / total) * 100);
+
+      document.getElementById('res-percent').textContent = `${score10}đ`;
+      document.getElementById('res-fraction').textContent = `${correct}/${total} (${percent}%)`;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-unanswered').textContent = unanswered;
+
+      const sName = document.getElementById('student-name').value.trim();
+      const sId = document.getElementById('student-id').value.trim();
+      const partName = currentTab === 'exchange' ? 'Phần 1: Exchange (30 câu)' : 'Phần 2: Tìm lỗi sai (55 câu)';
+
+      let infoText = partName;
+      if (sName || sId) {
+        infoText = `Sinh viên: ${sName || 'Chưa nhập tên'} ${sId ? '(' + sId + ')' : ''} — ${partName}`;
+      }
+      document.getElementById('res-student').textContent = infoText;
+
+      const btnFilter = document.getElementById('btn-filter-wrong');
+      btnFilter.textContent = sec.filterWrong ? '📋 Hiện tất cả câu hỏi' : '🔍 Chỉ xem các câu sai / chưa làm';
+    }
+
+    function filterWrongOnly() {
+      const sec = state[currentTab];
+      sec.filterWrong = !sec.filterWrong;
+      updateResultBox();
+      renderQuiz();
+    }
+
+    function shuffleQuestions() {
+      const sec = state[currentTab];
+      if (Object.keys(sec.answers).length > 0) {
+        if (!confirm("Xáo trộn câu hỏi sẽ đặt lại bài làm hiện tại của phần này. Bạn có muốn tiếp tục?")) return;
+      }
+      const arr = [...sec.list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      sec.list = arr;
+      sec.answers = {};
+      sec.submitted = false;
+      sec.filterWrong = false;
+      document.getElementById('result-box').classList.remove('show');
+      renderQuiz();
+    }
+
+    function resetCurrentQuiz() {
+      const sec = state[currentTab];
+      sec.list = currentTab === 'exchange' ? [...exchangeData] : [...errorData];
+      sec.answers = {};
+      sec.submitted = false;
+      sec.filterWrong = false;
+      document.getElementById('result-box').classList.remove('show');
+      renderQuiz();
+    }
+
+    function copyResult() {
+      const sec = state[currentTab];
+      const total = sec.list.length;
+      let correct = 0;
+      sec.list.forEach(item => {
+        if (sec.answers[item.id] === item.ans) correct++;
+      });
+      const score10 = ((correct / total) * 10).toFixed(1);
+      const sName = document.getElementById('student-name').value.trim() || 'Chưa nhập họ tên';
+      const sId = document.getElementById('student-id').value.trim() || 'Chưa nhập MSSV';
+      const partName = currentTab === 'exchange' ? 'Exchange (30 câu)' : 'Error Identification (55 câu)';
+
+      const summary = `KẾT QUẢ ÔN TẬP TIẾNG ANH
+- Họ tên: ${sName}
+- MSSV/Lớp: ${sId}
+- Phần thi: ${partName}
+- Số câu đúng: ${correct}/${total}
+- Điểm quy đổi: ${score10}/10`;
+
+      navigator.clipboard.writeText(summary).then(() => {
+        alert("Đã sao chép kết quả vào bộ nhớ tạm! Bạn có thể dán (Ctrl+V) để gửi cho giảng viên.");
+      }).catch(() => {
+        prompt("Sao chép kết quả bên dưới:", summary);
+      });
+    }
+
+    // Init
+    renderQuiz();
+  </script>
+</body>
+</html>
